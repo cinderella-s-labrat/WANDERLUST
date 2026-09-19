@@ -1,0 +1,45 @@
+<% layout('/layouts/boilerplate') %>
+<div class="container mt-4">
+
+    <h3>Edit Your Review</h3>
+
+    <form action="/listings/<%= listingId %>/reviews/<%= review._id %>?_method=PUT" 
+          method="POST">
+
+        <div class="mb-3">
+            <label for="rating" class="form-label">Rating</label>
+
+            <input
+                type="number"
+                id="rating"
+                name="review[rating]"
+                min="1"
+                max="5"
+                value="<%= review.rating %>"
+                class="form-control"
+                required
+            >
+        </div>
+
+        <div class="mb-3">
+            <label for="comment" class="form-label">Comment</label>
+
+            <textarea
+                id="comment"
+                name="review[comment]"
+                class="form-control"
+                required
+            ><%= review.comment %></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            Update Review
+        </button>
+
+        <a href="/listings/<%= listingId %>" class="btn btn-secondary">
+            Cancel
+        </a>
+
+    </form>
+
+</div>

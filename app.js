@@ -1,14 +1,18 @@
 const express= require('express');
 const app= express();
 const mongoose= require('mongoose');
-const Listing= require('./models/listing.js');
+const listingsRouter = require("./routes/listings.js");
 const path= require('path');
 const methodOverride= require('method-override');
 const ejsMate= require('ejs-mate');
-const wrapAsync= require('./public/utils/wrapAsync.js');
 const ExpressError= require('./public/js/ExpressError.js');
-const { listingSchema, reviewSchema }= require('./schema.js');
-const Review= require('./models/reviews.js');
+const session= require('express-session');
+const flash= require('connect-flash');
+const reviewsRouter = require('./routes/reviews.js');
+const passport= require("passport");
+const localStrategy= require("passport-local");
+const User= require("./models/user.js");
+const userRouter= require("./routes/user.js")
 
 //db name wanderlust
 const MONGO_URI= "mongodb://127.0.0.1:27017/Wanderlust";
@@ -30,107 +34,55 @@ app.set("views", path.join(__dirname, "views"));
 app.use(express.urlencoded({extended: true}));
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
-app.use(express.static(path.join(__dirname, "/public"))),
+app.use(express.static(path.join(__dirname, "/public")));
+
+const sessionOptions={
+    secret: "mysecretkey",
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+    }
+};
+
 
 app.get("/", (req, res)=>{
     res.send("Hi, I am root");
 });
-//validation middleware
-const ValidateListing=  (req, res, next)=>{
-        let {error}= listingSchema.validate(req.body);
-        if(error){
-            let errMsg= error.details.map(el=> el.message).join(",");
-            throw new ExpressError(400, errMsg);
-        } else {
-            next();
-        }
-}
 
-const ValidateReview = (req, res, next)=>{
-    let {error}= reviewSchema.validate(req.body);
-    if(error){
-        let errMsg= error.details.map(el=> el.message).join(",");
-        throw new ExpressError(400, errMsg);
-    } else {
-            next();
-        }
-}
+app.use(session(sessionOptions));
+app.use(flash());
 
+app.use(passport.initialize());
+app.use(passport.session()); 
+passport.use(new localStrategy(User.authenticate()));
 
-//index route to show all listings
-app.get("/listings", wrapAsync(async (req, res)=>{
-    const allListings= await Listing.find({});
-    //console.log(allListings);
-    res.render("listings/index.ejs", {allListings});
-}));
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
 
-//create new route to create a new listing
-app.get("/listings/new", wrapAsync(async (req, res)=>{
-    res.render("listings/new.ejs");
-}));
+app.use((req, res, next)=>{
+    res.locals.success =  req.flash("success");
+    res.locals.error = req.flash("error");
+    next();
+});
 
-//edit
-app.get("/listings/:id/edit", wrapAsync(async(req, res)=>{
-    let {id}= req.params;
-    const listing= await Listing.findById(id);
-    res.render("listings/edit.ejs", { listing })
-}));
+// //registering a user
+// app.get("/demoUser", async(req, res)=>{
+//     let fakeUser= new User({
+//         email: "student@gmail.com",
+//         username: "first-student"
+//     });
+//     let registeredUser= await User.register(fakeUser, "helloWorld");
+//     res.send(registeredUser);
+// });
 
-//show route to show a single listing
-app.get("/listings/:id", wrapAsync(async (req, res)=>{
-    let {id}= req.params;
-    const listing= await Listing.findById(id).populate("reviews");
-    if(!listing){
-        throw new ExpressError(404, "Listing Not Found");
-    }
-    res.render("listings/show.ejs", {listing});
-}));
+app.use("/listings", listingsRouter);
+app.use("/listings/:id/reviews", reviewsRouter);
+app.use("/", userRouter);
 
-//create post route
-app.post("/listings", ValidateListing, wrapAsync(async (req, res, next)=>{
-        const newListing= new Listing(req.body.listing);
-        await newListing.save();
-         console.log("5. LISTING SAVED TO MONGODB");
-        res.redirect("/listings");
-    })
-);
-
-//update route
-app.put("/listings/:id",ValidateListing, wrapAsync(async(req, res)=>{
-    let { id }= req.params;
-    await Listing.findByIdAndUpdate(id, {...req.body.listing});
-    res.redirect(`/listings/${id}`);
-}));
-
-//delete route
-app.delete("/listings/:id", wrapAsync(async (req, res)=>{
-    let { id }= req.params;
-    let deletedItem= await Listing.findByIdAndDelete(id);
-    console.warn(`Deleted item: ${deletedItem}`);
-    res.redirect(`/listings`);
-}));
-
-//review post route
-app.post("/listings/:id/reviews", ValidateReview, wrapAsync(async(req, res)=>{
-    let listing= await Listing.findById(req.params.id);
-    let newReview= new Review(req.body.review);
-    newReview.listing = listing._id; // Associate the review with the listing
-    listing.reviews.push(newReview);
-    await newReview.save();
-    await listing.save();
-
-    console.log("Review saved to MongoDB");
-    
-    res.redirect(`/listings/${listing._id}`);
-}));
-
-//delete review route
-app.delete("/listings/:id/reviews/:reviewId", wrapAsync(async(req, res)=>{
-    let {id, reviewId}= req.params;
-    await Listing.findByIdAndUpdate(id, {$pull: {reviews: reviewId}});
-    await Review.findByIdAndDelete(reviewId);
-    res.redirect(`/listings/${id}`);
-}));
+//error handling section
 
 //error handling for invalid routes
 app.all("/*splat", (req, res, next)=> {

@@ -60,10 +60,20 @@ form{
     font-size: 1rem !important;
     text-decoration: none !important;
 }
-.edit-btn:hover{
+.edit-btn:hover, .review-btn:hover{
     background-color: darkolivegreen !important;
     color: white !important;
     border-color: darkolivegreen!important;
+}
+
+.review-btn{
+    color:#ebebeb;
+    font-size: 1rem;
+    background-color:#ffc107;
+    height: 1.9rem;
+    width: 5rem;
+    align-content: center;
+    padding-top: none;
 }
 
 .navbar{

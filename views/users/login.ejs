@@ -1,0 +1,19 @@
+<% layout('/layouts/boilerplate') %>
+
+    <div class="row">
+    <div class="col-6 offset-3">
+        <h1>LOGIN</h1>
+        <form action="/login"  method="POST" class="needs-validation" novalidate>
+            <div class="mb-3">
+            <label for="username" class="form-lable">Username</label>
+            <input name="username" placeholder="username" type="text" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="password" class="form-lable">password</label>
+            <input name="password" placeholder="password" type="password" class="form-control" required>
+        </div>
+        <button class="btn btn-primary">Login</button>
+        </form>
+    </div>
+    </div>

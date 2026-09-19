@@ -16,7 +16,7 @@
             <div class="btns mb-3">
                 <a href="/listings/<%= listing._id %>/edit" class="btn btn-warning edit-btn col-2" >Edit</a>
 
-                <form method="POST" action="/listings/<%= listing._id%>?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete this listing?');"">
+                <form method="POST" action="/listings/<%= listing._id%>?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete this listing?');">
                     <button class="btn btn-danger offset-2">DELETE</button>
                 </form>
             </div>
@@ -34,9 +34,12 @@
                         <p class="card-text"><% for (let i = 0; i < review.rating; i++) {%> ⭐ <% } %></p>
                         <p class="card-text"><%= review.comment %></p>
                     </div>
-                    <form class="mb-3 ms-3" method="POST" action="/listings/<%= listing._id%>/reviews/<%= review._id %>?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete this review?');">
-                        <button class="btn btn-dark btn-sm">DELETE</button>
-                    </form>
+                    <div class="md-3 " style="display: flex; margin-bottom: 1.5rem;">
+                        <a href="/listings/<%= listing._id %>/reviews/<%= review._id %>/editReview" class="btn review-btn btn-sm">EDIT</a>
+                        <form class="mb-3 ms-3" method="POST" action="/listings/<%= listing._id%>/reviews/<%= review._id %>?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete this review?');">
+                            <button class="btn btn-dark btn-sm">DELETE</button>
+                        </form>
+                    </div>
                 </div>
             <%} %>
         </div>

@@ -20,7 +20,10 @@
     <%-include ("../includes/navbar.ejs") %>
     <h5>Travel made easy.</h5>
 
-    <div class="container"><%- body %></div>
+    <div class="container">
+        <%- include("../includes/flash.ejs") %> 
+        <%- body %>
+    </div>
 
     <%- include("../includes/footer.ejs") %>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" 

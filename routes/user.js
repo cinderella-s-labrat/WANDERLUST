@@ -31,4 +31,14 @@ router.post("/login", passport.authenticate("local", { failureRedirect: "/login"
     res.redirect("/listings");
 });
 
+router.get("/logout", (req, res, next)=>{
+    req.logOut((err)=>{
+        if(err){
+            next(err);
+        }
+        req.flash("success", "Logout Successful.")
+        res.redirect("/");
+    })
+});
+
 module.exports=router;

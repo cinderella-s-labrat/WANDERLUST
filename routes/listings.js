@@ -4,6 +4,7 @@ const Listing= require('../models/listing.js');
 const wrapAsync= require('../public/utils/wrapAsync.js');
 const ExpressError= require('../public/js/ExpressError.js');
 const { listingSchema }= require('../schema.js');
+const { isLoggedIn }= require("../middleware/authentication.js");
 
 //validation middleware
 const ValidateListing=  (req, res, next)=>{
@@ -23,13 +24,13 @@ router.get("/", wrapAsync(async (req, res)=>{
     res.render("listings/index.ejs", {allListings});
 }));
 
-//create new route to create a new listing
-router.get("/new", wrapAsync(async (req, res)=>{
+//send info. to create a listing
+router.get("/new",isLoggedIn, wrapAsync(async (req, res)=>{
     res.render("listings/new.ejs");
 }));
 
 //edit
-router.get("/:id/edit", wrapAsync(async(req, res)=>{
+router.get("/:id/edit", isLoggedIn, wrapAsync(async(req, res)=>{
     let {id}= req.params;
     const listing= await Listing.findById(id);
     if(!listing){
@@ -50,8 +51,8 @@ router.get("/:id", wrapAsync(async (req, res)=>{
     res.render("listings/show.ejs", {listing});
 }));
 
-//create post route
-router.post("/", ValidateListing, wrapAsync(async (req, res, next)=>{
+//create/add new listing
+router.post("/", ValidateListing, isLoggedIn, wrapAsync(async (req, res, next)=>{
         const newListing= new Listing(req.body.listing);
         await newListing.save();
         req.flash("success", "New Listing created");
@@ -61,7 +62,7 @@ router.post("/", ValidateListing, wrapAsync(async (req, res, next)=>{
 );
 
 //update route
-router.put("/:id",ValidateListing, wrapAsync(async(req, res)=>{
+router.put("/:id",ValidateListing, isLoggedIn, wrapAsync(async(req, res)=>{
     let { id }= req.params;
     await Listing.findByIdAndUpdate(id, {...req.body.listing});
     req.flash("success", "Listing Updated");
@@ -69,7 +70,7 @@ router.put("/:id",ValidateListing, wrapAsync(async(req, res)=>{
 }));
 
 //delete route
-router.delete("/:id", wrapAsync(async (req, res)=>{
+router.delete("/:id", isLoggedIn, wrapAsync(async (req, res)=>{
     let { id }= req.params;
     let deletedItem= await Listing.findByIdAndDelete(id);
     console.warn(`Deleted item: ${deletedItem}`);

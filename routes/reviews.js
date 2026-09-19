@@ -5,6 +5,7 @@ const wrapAsync= require('../public/utils/wrapAsync.js');
 const ExpressError= require('../public/js/ExpressError.js');
 const Review= require('../models/reviews.js');
 const Listing = require("../models/listing.js");
+const { isLoggedIn }= require("../middleware/authentication.js");
 
 
 //review validation
@@ -22,7 +23,7 @@ const ValidateReview = (req, res, next)=>{
 //review section
 
 //review post route
-router.post("/", ValidateReview, wrapAsync(async(req, res)=>{
+router.post("/", ValidateReview, isLoggedIn, wrapAsync(async(req, res)=>{
     let listing= await Listing.findById(req.params.id);
     let newReview= new Review(req.body.review);
     newReview.listing = listing._id; // Associate the review with the listing
@@ -37,7 +38,7 @@ router.post("/", ValidateReview, wrapAsync(async(req, res)=>{
 }));
 
 //delete review route
-router.delete("/:reviewId", wrapAsync(async(req, res)=>{
+router.delete("/:reviewId", isLoggedIn, wrapAsync(async(req, res)=>{
     let {id, reviewId}= req.params;
     await Listing.findByIdAndUpdate(id, {$pull: {reviews: reviewId}});
     await Review.findByIdAndDelete(reviewId);
@@ -46,7 +47,7 @@ router.delete("/:reviewId", wrapAsync(async(req, res)=>{
 }));
 
 //edit review
-router.get("/:reviewId/editReview", wrapAsync(async (req, res) => {
+router.get("/:reviewId/editReview", isLoggedIn, wrapAsync(async (req, res) => {
 
     let { id, reviewId } = req.params;
 

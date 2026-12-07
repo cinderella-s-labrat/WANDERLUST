@@ -3,42 +3,36 @@ const router = express.Router();
 const User= require("../models/user.js");
 const wrapAsync = require("../public/utils/wrapAsync.js");
 const passport= require("passport");
+const { saveRedirectUrl } = require("../middleware/authentication.js");
+const userController= require("../controllers/users.js");
+//sign up routes
 
-router.get("/signup", (req, res)=>{
-    res.render("users/signup.ejs");
-});
+router
+    .route("/signup")
+    .get(userController.signupFormRenderer)
+    .post(wrapAsync(userController.signupUser));
 
-router.post("/signup", wrapAsync(async(req, res)=>{
-    try{
-    let {username, email, password} = req.body;
-    const newUser= new User({email, username});
-    const registeredUser= await User.register(newUser, password);
-    console.log(registeredUser);
-    req.flash("success", "Welcome on Board!")
-    res.redirect("/listings");
-    } catch(err){
-        req.flash("error", err.message);
-        res.redirect("/signup");
-    }
-}));
+router
+    .route("/login")
+    .get(userController.loginFormRenderer)
+    .post(saveRedirectUrl, passport.authenticate("local", { failureRedirect: "/login", failureFlash: true}), userController.loginUser);
 
-router.get("/login", (req, res)=>{
-    res.render("users/login");
-});
+//sign up page renderer
+// router.get("/signup", userController.signupFormRenderer);
 
-router.post("/login", passport.authenticate("local", { failureRedirect: "/login", failureFlash: true}),async(req, res)=>{
-    req.flash("success", "Welcome to Wanderlust. You are logged in.");
-    res.redirect("/listings");
-});
+//signing up as a new user route
+// router.post("/signup", wrapAsync(userController.signupUser));
 
-router.get("/logout", (req, res, next)=>{
-    req.logOut((err)=>{
-        if(err){
-            next(err);
-        }
-        req.flash("success", "Logout Successful.")
-        res.redirect("/");
-    })
-});
+
+//login route
+
+//login page renderer
+// router.get("/login", userController.loginFormRenderer);
+
+//logging in route
+// router.post("/login",saveRedirectUrl, passport.authenticate("local", { failureRedirect: "/login", failureFlash: true}), userController.loginUser);
+
+//log out
+router.get("/logout", userController.logoutUser);
 
 module.exports=router;

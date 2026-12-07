@@ -9,20 +9,9 @@ const listingSchema= new Schema({
         required:true,
     },
     description:String,
-   image: {
-    filename: {
-        type: String,
-        default: "listingimage",
-    },
-    url: {
-        type: String,
-        default:
-            "https://images.unsplash.com/photo-1606145456629-986a60d19da9?q=80&w=1170&auto=format&fit=crop",
-        set: (v) =>
-            v === ""
-                ? "https://images.unsplash.com/photo-1672739172700-cfe39912624c?q=80&w=1170&auto=format&fit=crop"
-                : v,
-    },
+    image: {
+    url: String,
+    filename: String,
 },
     price:Number,
     location:String,
@@ -32,8 +21,13 @@ const listingSchema= new Schema({
             type: Schema.Types.ObjectId,
             ref: "Review",
         }
-    ]
-});
+    ],
+    owner: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+    }
+        },
+{ timestamps: true });
 
 //creating middleware for deleting reviews when a listing is deleted
 listingSchema.post("findOneAndDelete", async function (listing) {

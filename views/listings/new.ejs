@@ -3,7 +3,7 @@
     <div class="col-8 offset-2">
     <h3>Create a new listing</h3>
     <br><br>
-    <form method="POST" action="/listings" novalidate class="needs-validation">
+    <form method="POST" action="/listings" novalidate class="needs-validation" enctype="multipart/form-data">
         <div class="mb-3">
             <label for="title" class="form-lable">Title</label>
             <input name="listing[title]" placeholder="Enter Title" type="text" class="form-control" required>
@@ -24,20 +24,26 @@
                 Please provide a description.
             </div>
         </div>
-        <div class="mb-3">
+        <!-- <div class="mb-3">
             <label for="image" class="form-label">Image URL/Link</label>
             <input name="listing[image][url]" placeholder="Enter image URL/Link" type="text" class="form-control">
+            -->
             <!-- <div class="valid-feedback">
                 Looks good!
             </div> -->
-            <div class="invalid-feedback">
+            <!-- <div class="invalid-feedback">
                 Please provide a valid image URL/Link.
             </div>
+        </div> -->
+        <div class="mb-3">
+            <label for="image" class="form-label">Upload Image</label>
+            <input name="listing[image]" type="file" class="form-control">
+            required
         </div>
         <div class="row">
         <div class="mb-3 col-md-4">
             <label for="price" class="form-label">Price</label>
-            <input name="listing[price]" placeholder="Enter Price" type="text" class="form-control" required>
+            <input name="listing[price]" placeholder="Enter Price" value="1000" type="text" class="form-control" required>
             <div class="valid-feedback">
                 Looks good!
             </div>
@@ -48,7 +54,7 @@
 
         <div class="mb-3 col-md-8">
             <label for="country" class="form-label">Country</label>
-            <input name="listing[country]" placeholder="Enter Country" type="text" class="form-control" required>
+            <input name="listing[country]" placeholder="Enter Country" value="India" type="text" class="form-control" required>
             <div class="valid-feedback">
                 Looks good!
             </div>
@@ -59,7 +65,7 @@
         </div>
         <div class="mb-3">
             <label for="location" class="form-label">Location</label>
-            <input name="listing[location]" placeholder="Enter Location" type="text" class="form-control" required>
+            <input name="listing[location]" placeholder="Enter Location" value="Ranchi" type="text" class="form-control" required>
             <div class="valid-feedback">
                 Looks good!
             </div>

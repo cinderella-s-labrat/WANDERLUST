@@ -1,18 +1,70 @@
 <% layout('/layouts/boilerplate') %>
+<script>
+    const mapToken = "<%= process.env.MAP_TOKEN %>";
+</script>
+<%
+function timeAgo(date) {
+    const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+
+    if (seconds < 60) {
+    return seconds <= 5 ? "just now" : `${seconds} sec ago`;
+    }
+
+    const minutes = Math.floor(seconds / 60);
+
+    if (minutes < 60) {
+        return `${minutes} min ago`;
+    }
+
+    const hours = Math.floor(minutes / 60);
+
+    if (hours < 24) {
+        return `${hours} hr ago`;
+    }
+
+    const days = Math.floor(hours / 24);
+
+    if (days < 7) {
+        return `${days} day${days > 1 ? "s" : ""} ago`;
+    }
+
+    const weeks = Math.floor(days / 7);
+
+    if (weeks < 4) {
+        return `${weeks} week${weeks > 1 ? "s" : ""} ago`;
+    }
+
+    const months = Math.floor(days / 30);
+
+    if (months < 12) {
+        return `${months} month${months > 1 ? "s" : ""} ago`;
+    }
+
+    const years = Math.floor(days / 365);
+
+    return `${years} year${years > 1 ? "s" : ""} ago`;
+}
+%>
 <body>
     <div class="row mt-3">
         <div class="col-8 offset-3">
             <h3><%= listing.title %> </h3>
-            <div class="card listing-card" style="width: 18rem;">
+            <div class="card listing-card" style="width: 40rem;">
                 <img src="<%= listing.image.url %>" class=" preview-img" alt="Listing Image" >
                     <div class="card-body">
-                        <%= listing.description %><br>
-                        &#8377; <%= listing.price.toLocaleString("en-IN") %> <br>
-                        <%= listing.location %><br>
-                        <%= listing.country %>
+                        <p><b>Owned by <i><%= listing.owner.username %></i></b></p>
+                        <% if (listing.createdAt) { %>
+                            <p id="post-created-at">Added <%= timeAgo(listing.createdAt) %></p>
+                        <% } %>
+                        <p class="description"><%= listing.description %><br></p>
+                        <p>&#8377; <%= listing.price.toLocaleString("en-IN") %></p>
+                        <p><%= listing.location %></p>
+                        <p><%= listing.country %></p>
                     </div>
             </div>
             <br>
+
+            <% if(currUser && currUser._id.equals(listing.owner._id)) { %>
             <div class="btns mb-3">
                 <a href="/listings/<%= listing._id %>/edit" class="btn btn-warning edit-btn col-2" >Edit</a>
 
@@ -20,42 +72,40 @@
                     <button class="btn btn-danger offset-2">DELETE</button>
                 </form>
             </div>
+            <% } %>
         </div>
     </div>
-        <!-- review section -->
-         <!-- shared reviews -->
-        <div class="row col-8 offset-3 mb-3">
-            <hr>
-            <h4><b>All reviews</b></h4>
-            <% for (review of listing.reviews) {%>
-                <div class="card col-6 mb-3 ms-3" style="width: 25rem;">
-                    <div class="card-body col-6 ms-3 mb-3">
-                        <h6 class="card-title">Client</h6>
-                        <p class="card-text"><% for (let i = 0; i < review.rating; i++) {%> ⭐ <% } %></p>
-                        <p class="card-text"><%= review.comment %></p>
-                    </div>
-                    <div class="md-3 " style="display: flex; margin-bottom: 1.5rem;">
-                        <a href="/listings/<%= listing._id %>/reviews/<%= review._id %>/editReview" class="btn review-btn btn-sm">EDIT</a>
-                        <form class="mb-3 ms-3" method="POST" action="/listings/<%= listing._id%>/reviews/<%= review._id %>?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete this review?');">
-                            <button class="btn btn-dark btn-sm">DELETE</button>
-                        </form>
-                    </div>
-                </div>
-            <%} %>
-        </div>
+
+    
 
         <!-- post review form -->
         <div class=" col-8 offset-3 mb-3">
+            <% if (currUser) {%>
             <hr>
             <h4><b>Share you Experience</b></h4>
             <form action="/listings/<%= listing._id %>/reviews" method="POST" novalidate class="needs-validation">
-                <div class="mb-3 mt-3">
+                <!-- <div class="mb-3 mt-3">
                     <label for="rating" class="form-label ">Rating:</label>
                     <div class="rating-container mt-4">
                         <span id="ratingValue">3</span>
                     </div>
                     <input type="range" class="form-range" id="rating" name="review[rating]" min="1" max="5">
-                    
+                </div> -->
+                <div class="mb-3 mt-3">
+                    <label for="rating" class="form-label ">Rating:</label>
+                    <fieldset class="starability-grow">
+                        <input type="radio" id="no-rate" class="input-no-rate" name="review[rating]" value="0" checked aria-label="No rating." />
+                        <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                        <label for="first-rate1" title="Terrible">1 star</label>
+                        <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                        <label for="first-rate2" title="Not good">2 stars</label>
+                        <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                        <label for="first-rate3" title="Average">3 stars</label>
+                        <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                        <label for="first-rate4" title="Very good">4 stars</label>
+                        <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                        <label for="first-rate5" title="Amazing">5 stars</label>
+                    </fieldset>
                 </div>
                 <div class="mb-3 mt-3">
                     <label for="comment" class="form-label">Comment:</label>
@@ -65,10 +115,47 @@
                 </div>
                     <button class="btn btn-outline-primary" type="submit">Submit Review</button>
             </form>
+            <% } %>
         </div>
+        <!-- review section -->
+        <!-- shared reviews -->
+        <% if(listing.reviews.length >0) { %>
+        <div class="row col-8 offset-3 mb-3">
+            <hr>
+            <h4><b>All reviews</b></h4>
+            <% for (review of listing.reviews) {%>
+                <div class="card col-6 mb-3 ms-3" style="width: 20rem;">
+                    <div class="card-body col-6 ms-3 mb-3">
+                        <h4 class="card-title"><%= review.author.username %></h4>
+                        <p class="starability-result" data-rating="<%= review.rating %>">
+                            Rated: <%= review.rating %> stars
+                        </p>
+                        <p class="card-text"><%= review.comment %></p>
+                        <p id="review-created-at">Added <%= timeAgo(review.createdAt) %></p>
+                    </div>
+                    <div class="md-3 " style="display: flex; margin-bottom: 1.5rem;">
+                        <a href="/listings/<%= listing._id %>/reviews/<%= review._id %>/editReview" class="btn review-btn btn-sm">EDIT</a>
+                        <form class="mb-3 ms-3" method="POST" action="/listings/<%= listing._id%>/reviews/<%= review._id %>?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete this review?');">
+                            <button class="btn btn-dark btn-sm">DELETE</button>
+                        </form>
+                    </div>
+                </div>
+            <%} %>
+            <hr>
+        </div>
+        <% } %>
+        <div class="col-6 offset-3 mb-3">
+        <h4><b>Where you'll be </b></h4>
+        <div id="map">
+
+        </div>
+    </div>
     </div>
 </body>
 
+<script src="/js/map.js"></script>
+
+<!-- script for rating update -->
 <script>
     const rating = document.querySelector("#rating");
     const ratingValue = document.querySelector("#ratingValue");

@@ -10,16 +10,16 @@ body{
 }
 
 h1{
-    font-family: "cursive";
+    font-family: noto-serif, sans-serif;
     text-align: center;
-    color: rgb(150, 231, 255);
+    color: rgba(2, 112, 28, 0.452);
     padding-bottom: 0.2%;
     padding-top: 0.2%;
-    text-shadow:
+    /* text-shadow:
         -1px -1px 0 rgb(0, 0, 0),
-         1px -1px 0 rgb(0, 0, 0),
+        1px -1px 0 rgb(0, 0, 0),
         -1px  1px 0 rgb(8, 3, 3),
-         1px  1px 0 rgb(0, 0, 0);
+        1px  1px 0 rgb(0, 0, 0); */
 }
 
 h3{
@@ -35,11 +35,6 @@ h5{
     color: beige;
     padding-bottom: 0.2%;
     padding-top: 0.2%;
-}
-
-form{
-    /* align-items: center;
-    text-align: center; */
 }
 
 .btns{
@@ -135,19 +130,20 @@ form{
 
 .preview-img{
     border-radius: 1rem !important;
-    width: 200% !important;
+    width: 100% !important;
     object-fit: fill !important;
     height: 350px !important;
 }
 
 .card-body{
     padding: 0.5rem !important;
-    padding-inline: 1rem !important;
+    padding-inline: 0.1rem !important;
 }
 
 .card-text p{
-    font-weight: 400 !important;
+    font-weight: 100 !important;
 }
+
 
 .listing-link{
     text-decoration: none;
@@ -171,4 +167,18 @@ form{
     position: absolute;
     top: -25px;
     transform: translateX(-50%);
+}
+
+.description{
+    width: 100% !important;
+}
+
+#review-created-at{
+    font-size: 0.8rem;
+}
+
+/* map */
+#map{
+    height: 400px;
+    width: 40vw;
 }

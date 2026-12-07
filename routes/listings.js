@@ -2,80 +2,56 @@ const express = require("express");
 const router = express.Router();
 const Listing= require('../models/listing.js');
 const wrapAsync= require('../public/utils/wrapAsync.js');
+const multer= require('multer');
+const { storage }= require('../cloudConfig.js');
+const upload= multer({ storage });
 const ExpressError= require('../public/js/ExpressError.js');
 const { listingSchema }= require('../schema.js');
-const { isLoggedIn }= require("../middleware/authentication.js");
+const { isLoggedIn, isAuthorized, ValidateListing }= require("../middleware/authentication.js");
+const listingController= require('../controllers/listings.js');
 
-//validation middleware
-const ValidateListing=  (req, res, next)=>{
-        let {error}= listingSchema.validate(req.body);
-        if(error){
-            let errMsg= error.details.map(el=> el.message).join(",");
-            throw new ExpressError(400, errMsg);
-        } else {
-            next();
-        }
-}
-
-//index route to show all listings
-router.get("/", wrapAsync(async (req, res)=>{
-    const allListings= await Listing.find({});
-    //console.log(allListings);
-    res.render("listings/index.ejs", {allListings});
-}));
+//index, create listing route
+router
+    .route("/")
+    .get(wrapAsync(listingController.index))
+    .post(
+        isLoggedIn,
+        upload.single('listing[image]'),
+        ValidateListing,
+        wrapAsync(listingController.createListing),
+    );
 
 //send info. to create a listing
-router.get("/new",isLoggedIn, wrapAsync(async (req, res)=>{
-    res.render("listings/new.ejs");
-}));
+router.get("/new",isLoggedIn, wrapAsync(listingController.renderNewForm));
+
+//show, update, delete route for a particular listing
+router
+    .route("/:id")
+    .get(wrapAsync(listingController.showListing))
+    .put(upload.single('listing[image]'), ValidateListing, isLoggedIn, isAuthorized, wrapAsync(listingController.updateListing))
+    .delete( isLoggedIn, isAuthorized, wrapAsync(listingController.destroyListing));
+
+
+//index route to show all listings
+// router.get("/", wrapAsync(listingController.index));
+
+//send info. to create a listing
+// router.get("/new",isLoggedIn, wrapAsync(listingController.renderNewForm));
 
 //edit
-router.get("/:id/edit", isLoggedIn, wrapAsync(async(req, res)=>{
-    let {id}= req.params;
-    const listing= await Listing.findById(id);
-    if(!listing){
-        req.flash("error", ("listing not found"));
-        return res.redirect("/listings");
-    }
-    res.render("/edit.ejs", { listing })
-}));
+router.get("/:id/edit", isLoggedIn, isAuthorized, wrapAsync(listingController.editform));
 
 //show route to show a single listing
-router.get("/:id", wrapAsync(async (req, res)=>{
-    let {id}= req.params;
-    const listing= await Listing.findById(id).populate("reviews");
-    if(!listing){
-        req.flash("error", ("listing not found"));
-        return res.redirect("/listings");
-    }
-    res.render("listings/show.ejs", {listing});
-}));
+//redirects you to a particular listing
+// router.get("/:id", wrapAsync(listingController.showListing));
 
 //create/add new listing
-router.post("/", ValidateListing, isLoggedIn, wrapAsync(async (req, res, next)=>{
-        const newListing= new Listing(req.body.listing);
-        await newListing.save();
-        req.flash("success", "New Listing created");
-        // console.log("5. LISTING SAVED TO MONGODB");
-        res.redirect("/listings");
-    })
-);
+// router.post("/", ValidateListing, isLoggedIn, wrapAsync(listingController.createListing));
 
 //update route
-router.put("/:id",ValidateListing, isLoggedIn, wrapAsync(async(req, res)=>{
-    let { id }= req.params;
-    await Listing.findByIdAndUpdate(id, {...req.body.listing});
-    req.flash("success", "Listing Updated");
-    res.redirect(`/listings/${id}`);
-}));
+// router.put("/:id",ValidateListing, isLoggedIn, isAuthorized, wrapAsync(listingController.updateListing));
 
 //delete route
-router.delete("/:id", isLoggedIn, wrapAsync(async (req, res)=>{
-    let { id }= req.params;
-    let deletedItem= await Listing.findByIdAndDelete(id);
-    console.warn(`Deleted item: ${deletedItem}`);
-    req.flash("success", "Listing Deleted");
-    res.redirect(`/listings`);
-}));
+// router.delete("/:id", isLoggedIn, isAuthorized, wrapAsync(listingController.destroyListing));
 
 module.exports = router;

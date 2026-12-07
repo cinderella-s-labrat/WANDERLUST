@@ -1,3 +1,7 @@
+if (process.env.NODE_ENV != "production"){
+    require('dotenv').config();
+}
+
 const express= require('express');
 const app= express();
 const mongoose= require('mongoose');
@@ -36,6 +40,7 @@ app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
+//session validation using express session
 const sessionOptions={
     secret: "mysecretkey",
     resave: false,
@@ -65,18 +70,9 @@ passport.deserializeUser(User.deserializeUser());
 app.use((req, res, next)=>{
     res.locals.success =  req.flash("success");
     res.locals.error = req.flash("error");
+    res.locals.currUser= req.user;
     next();
 });
-
-// //registering a user
-// app.get("/demoUser", async(req, res)=>{
-//     let fakeUser= new User({
-//         email: "student@gmail.com",
-//         username: "first-student"
-//     });
-//     let registeredUser= await User.register(fakeUser, "helloWorld");
-//     res.send(registeredUser);
-// });
 
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
